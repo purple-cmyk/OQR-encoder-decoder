@@ -89,13 +89,6 @@ def readValues(fileName):
 
 # Far, Near, Very Near
 def generateOQR(name, qr_type, data3, data2, data1=None):
-    """
-    name: filename
-    oqr_type: "2" or "3"
-    data3: far_data
-    data2: near_data
-    data1: very_near_data (only for type 3)
-    """
     fn_error = "H"
     n_error = "H"
     f_error = "L"
@@ -127,12 +120,9 @@ def generateOQR(name, qr_type, data3, data2, data1=None):
     if result is None:
         return None
 
-    # Convert result to proper format
     result_array = np.array(result[0])
     
-    # Handle string values by converting them properly
     if result_array.dtype == object or result_array.dtype.kind in ('U', 'S', 'O'):
-        # Convert string representations to integers
         color_img = np.vectorize(lambda x: int(str(x).replace('V', '0').replace('X', '255')))(result_array).astype(np.uint8)
     else:
         color_img = result_array.astype(np.uint8)

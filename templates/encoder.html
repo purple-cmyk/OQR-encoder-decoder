@@ -4,7 +4,7 @@
 <h2>OQR Encoder</h2>
 
 <form method="POST" id="encoderForm">
-    <input type="text" name="name" placeholder="Name" required>
+    <input type="hidden" name="name" value="sample">
 
     <select name="type" id="qrType" required onchange="toggleDataFields()">
         <option value="">Select OQR Type</option>
@@ -41,6 +41,49 @@
         <button type="button">Download OQR</button>
     </a>
 {% endif %}
+
+<style>
+#qrType {
+    font-weight: 600;
+    color: #94a3b8;
+    transition: all 0.3s ease;
+}
+
+#qrType option {
+    font-weight: 500;
+    padding: 8px;
+}
+
+#qrType option[value=""] {
+    color: #64748b;
+    font-style: italic;
+}
+
+#qrType option[value="2"],
+#qrType option[value="3"] {
+    color: #000000;
+}
+
+#qrType:focus {
+    color: #000000;
+}
+
+#qrType:invalid {
+    color: #000000;
+}
+
+#data1Container {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 0;
+    max-height: 0;
+    overflow: hidden;
+}
+
+#data1Container[style*="display: block"] {
+    opacity: 1;
+    max-height: 100px;
+}
+</style>
 
 <script>
 function toggleDataFields() {

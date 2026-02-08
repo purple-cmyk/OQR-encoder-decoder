@@ -40,11 +40,11 @@ def encoder_page():
     image_url = None
 
     if request.method == "POST":
-        name = request.form.get("name")
+        name = request.form.get("name")  # Get name from form
         qr_type = request.form.get("type")
 
-        if not name or not qr_type:
-            flash("Name and type are required")
+        if not qr_type:
+            flash("Type is required")
             return redirect(request.url)
 
         # -------- TYPE 2 --------
