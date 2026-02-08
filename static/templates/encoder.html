@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>OQR Encoder</h2>
+
+<form method="POST">
+    <input type="text" name="v1" placeholder="Value 1" required>
+    <input type="text" name="v2" placeholder="Value 2" required>
+    <input type="text" name="v3" placeholder="Value 3" required>
+    <button type="submit">Go</button>
+</form>
+
+{% if encoded_value %}
+    <h3>Encoded Output</h3>
+    <textarea rows="4" style="width:100%;">{{ encoded_value }}</textarea>
+{% endif %}
+
+{% endblock %}
