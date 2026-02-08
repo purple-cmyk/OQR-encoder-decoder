@@ -88,25 +88,35 @@ def readValues(fileName):
 
 
 # Far, Near, Very Near
-def generateOQR(name, type, data3, data2, data1=None):
+def generateOQR(name, qr_type, data3, data2, data1=None):
+    """
+    name: filename
+    oqr_type: "2" or "3"
+    data3: far_data
+    data2: near_data
+    data1: very_near_data (only for type 3)
+    """
     fn_error = "H"
     n_error = "H"
     f_error = "L"
 
     oqr_generator = OQR_Generator()
 
-    if type == "2":
+    if qr_type == "2":
         result = oqr_generator.generateOQR(
             name,
-            type,
+            qr_type,
             [n_error, f_error],
             [data2, data3],
         )
 
-    elif type == "3":
+    elif qr_type == "3":
+        if not data1:
+            raise ValueError("Very Near data required for Type 3")
+
         result = oqr_generator.generateOQR(
             name,
-            type,
+            qr_type,
             [fn_error, n_error, f_error],
             [data1, data2, data3],
         )
@@ -114,22 +124,44 @@ def generateOQR(name, type, data3, data2, data1=None):
     else:
         raise ValueError("Invalid OQR type")
 
-    if result is not None:
-        color_img = np.array(result[0]).astype(np.uint8)
-        color_img = cv2.cvtColor(color_img, cv2.COLOR_GRAY2BGR)
+    if result is None:
+        return None
 
-        # Save to static/generated directory
-        output_path = f"static/generated/{name}.png"
-        os.makedirs("static/generated", exist_ok=True)
-        cv2.imwrite(output_path, color_img)
-        return output_path
+    # Convert result to proper format
+    result_array = np.array(result[0])
+    
+    # Handle string values by converting them properly
+    if result_array.dtype == object or result_array.dtype.kind in ('U', 'S', 'O'):
+        # Convert string representations to integers
+        color_img = np.vectorize(lambda x: int(str(x).replace('V', '0').replace('X', '255')))(result_array).astype(np.uint8)
+    else:
+        color_img = result_array.astype(np.uint8)
 
-    return None
+    color_img = cv2.cvtColor(color_img, cv2.COLOR_GRAY2BGR)
+
+    os.makedirs("static/generated", exist_ok=True)
+    output_path = f"static/generated/{name}.png"
+    cv2.imwrite(output_path, color_img)
+
+    return output_path
 
 
 # 🔑 Flask-facing wrapper
-def encode(name, type, data3, data2, data1=None):
-    return generateOQR(name, type, data3, data2, data1)
+def encode(name, qr_type, data3, data2, data1=None):
+    """
+    Encodes data into an OQR (Optimized QR) code.
+    
+    Args:
+        name: Name for the generated QR code
+        qr_type: Type of QR code ("2" or "3")
+        data3: Third data field
+        data2: Second data field
+        data1: First data field (optional, None for Type 2)
+    
+    Returns:
+        Path to the generated QR code image, or None if generation failed
+    """
+    return generateOQR(name, qr_type, data3, data2, data1)
 
 
 # Local testing only
