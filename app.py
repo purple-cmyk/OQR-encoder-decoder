@@ -21,6 +21,7 @@ def home():
 @app.route("/encoder", methods=["GET", "POST"])
 def encoder_page():
     encoded_value = None
+    v1 = v2 = v3 = None
 
     if request.method == "POST":
         v1 = request.form.get("v1")
@@ -29,7 +30,7 @@ def encoder_page():
 
         encoded_value = encode(v1, v2, v3)
 
-    return render_template("encoder.html", encoded_value=encoded_value)
+    return render_template("encoder.html", encoded_value=encoded_value, v1=v1, v2=v2, v3=v3)
 
 @app.route("/decoder", methods=["GET", "POST"])
 def decoder_page():

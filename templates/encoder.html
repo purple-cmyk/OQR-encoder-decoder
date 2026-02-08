@@ -11,6 +11,11 @@
 </form>
 
 {% if encoded_value %}
+    <h3>Input Values</h3>
+    <p><strong>Value 1:</strong> {{ v1 }}</p>
+    <p><strong>Value 2:</strong> {{ v2 }}</p>
+    <p><strong>Value 3:</strong> {{ v3 }}</p>
+    
     <h3>Encoded Output</h3>
     <textarea rows="4" style="width:100%;">{{ encoded_value }}</textarea>
 {% endif %}
