@@ -92,18 +92,15 @@ function toggleDataFields() {
     const data1Input = document.getElementById('data1Input');
     
     if (qrType === '3') {
-        // Show Data 1 field for Type 3
         data1Container.style.display = 'block';
         data1Input.required = true;
     } else {
-        // Hide Data 1 field for Type 2
         data1Container.style.display = 'none';
         data1Input.required = false;
-        data1Input.value = ''; // Clear the value
+        data1Input.value = ''; 
     }
 }
 
-// Initialize on page load
 document.addEventListener('DOMContentLoaded', function() {
     toggleDataFields();
 });
