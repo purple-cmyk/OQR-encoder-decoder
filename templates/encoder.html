@@ -4,20 +4,40 @@
 <h2>OQR Encoder</h2>
 
 <form method="POST">
-    <input type="text" name="v1" placeholder="Value 1" required>
-    <input type="text" name="v2" placeholder="Value 2" required>
-    <input type="text" name="v3" placeholder="Value 3" required>
-    <button type="submit">Go</button>
+    <input type="text" name="name" placeholder="Name" required>
+
+    <select name="type" required>
+        <option value="">Select OQR Type</option>
+        <option value="2">Type 2</option>
+        <option value="3">Type 3</option>
+    </select>
+
+    <!-- TYPE 3 -->
+    <input type="text" name="data1" placeholder="Data 1 (Type 3 only)">
+
+    <!-- TYPE 2 & 3 -->
+    <input type="text" name="data2" placeholder="Data 2" required>
+    <input type="text" name="data3" placeholder="Data 3" required>
+
+    <button type="submit">Generate OQR</button>
 </form>
 
-{% if encoded_value %}
-    <h3>Input Values</h3>
-    <p><strong>Value 1:</strong> {{ v1 }}</p>
-    <p><strong>Value 2:</strong> {{ v2 }}</p>
-    <p><strong>Value 3:</strong> {{ v3 }}</p>
-    
-    <h3>Encoded Output</h3>
-    <textarea rows="4" style="width:100%;">{{ encoded_value }}</textarea>
+{% if image_url %}
+    <hr>
+
+    <h3>Generated OQR</h3>
+
+    <img
+        src="{{ image_url }}"
+        alt="Generated OQR"
+        style="max-width:300px; border:1px solid #ccc; padding:10px;"
+    >
+
+    <br><br>
+
+    <a href="{{ image_url }}" download>
+        <button>Download OQR</button>
+    </a>
 {% endif %}
 
 {% endblock %}
