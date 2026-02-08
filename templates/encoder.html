@@ -3,21 +3,23 @@
 
 <h2>OQR Encoder</h2>
 
-<form method="POST">
+<form method="POST" id="encoderForm">
     <input type="text" name="name" placeholder="Name" required>
 
-    <select name="type" required>
+    <select name="type" id="qrType" required onchange="toggleDataFields()">
         <option value="">Select OQR Type</option>
         <option value="2">Type 2</option>
         <option value="3">Type 3</option>
     </select>
 
-    <!-- TYPE 3 -->
-    <input type="text" name="data1" placeholder="Data 1 (Type 3 only)">
+    <!-- TYPE 3 ONLY - hidden by default -->
+    <div id="data1Container" style="display:none;">
+        <input type="text" name="data1" id="data1Input" placeholder="Data 1 (Very Near)">
+    </div>
 
     <!-- TYPE 2 & 3 -->
-    <input type="text" name="data2" placeholder="Data 2" required>
-    <input type="text" name="data3" placeholder="Data 3" required>
+    <input type="text" name="data2" placeholder="Data 2 (Near)" required>
+    <input type="text" name="data3" placeholder="Data 3 (Far)" required>
 
     <button type="submit">Generate OQR</button>
 </form>
@@ -36,8 +38,32 @@
     <br><br>
 
     <a href="{{ image_url }}" download>
-        <button>Download OQR</button>
+        <button type="button">Download OQR</button>
     </a>
 {% endif %}
+
+<script>
+function toggleDataFields() {
+    const qrType = document.getElementById('qrType').value;
+    const data1Container = document.getElementById('data1Container');
+    const data1Input = document.getElementById('data1Input');
+    
+    if (qrType === '3') {
+        // Show Data 1 field for Type 3
+        data1Container.style.display = 'block';
+        data1Input.required = true;
+    } else {
+        // Hide Data 1 field for Type 2
+        data1Container.style.display = 'none';
+        data1Input.required = false;
+        data1Input.value = ''; // Clear the value
+    }
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    toggleDataFields();
+});
+</script>
 
 {% endblock %}

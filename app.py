@@ -53,10 +53,11 @@ def encoder_page():
             data3 = request.form.get("data3")
 
             if not data2 or not data3:
-                flash("data2 and data3 are required for type 2")
+                flash("Data 2 and Data 3 are required for Type 2")
                 return redirect(request.url)
 
-            image_path = encode(name, "2", data3, data2)
+            # Type 2 doesn't use data1, pass None
+            image_path = encode(name, "2", data3, data2, data1=None)
 
         # -------- TYPE 3 --------
         elif qr_type == "3":
@@ -65,7 +66,7 @@ def encoder_page():
             data3 = request.form.get("data3")
 
             if not data1 or not data2 or not data3:
-                flash("data1, data2, data3 are required for type 3")
+                flash("Data 1, Data 2, and Data 3 are required for Type 3")
                 return redirect(request.url)
 
             image_path = encode(name, "3", data3, data2, data1)
@@ -78,12 +79,8 @@ def encoder_page():
             flash("QR generation failed")
             return redirect(request.url)
 
-        # ---- MOVE IMAGE INTO STATIC ----
+        # Get just the filename for URL generation
         filename = os.path.basename(image_path)
-        static_path = os.path.join("static/generated", filename)
-
-        os.replace(image_path, static_path)
-
         image_url = url_for("static", filename=f"generated/{filename}")
 
     return render_template("encoder.html", image_url=image_url)
@@ -109,10 +106,8 @@ def decoder_page():
         path = os.path.join(app.config["UPLOAD_FOLDER"], filename)
         file.save(path)
 
-        with open(path, "rb") as f:
-            encoded_data = f.read().decode(errors="ignore")
-
-        v1, v2, v3 = decode(encoded_data)
+        # Pass the file path to decode function
+        v1, v2, v3 = decode(path)
 
     return render_template("decoder.html", v1=v1, v2=v2, v3=v3)
 
