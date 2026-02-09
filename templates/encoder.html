@@ -14,12 +14,16 @@
 
     <!-- TYPE 3 ONLY - hidden by default -->
     <div id="data1Container" style="display:none;">
-        <input type="text" name="data1" id="data1Input" placeholder="Data 1 (Very Near)">
+        <input type="text" name="data1" id="data1Input" placeholder="Data 1 (Very Near)" maxlength="20">
     </div>
 
     <!-- TYPE 2 & 3 -->
-    <input type="text" name="data2" placeholder="Data 2 (Near)" required>
-    <input type="text" name="data3" placeholder="Data 3 (Far)" required>
+    <input type="text" name="data2" placeholder="Data 2 (Near)" required maxlength="20">
+    <input type="text" name="data3" placeholder="Data 3 (Far)" required maxlength="20">
+
+    <p style="font-size: 12px; color: #666; margin-top: 10px;">
+        ⚠️ Keep all inputs within 10 characters of each other for successful QR generation
+    </p>
 
     <button type="submit">Generate OQR</button>
 </form>

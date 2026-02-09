@@ -35,6 +35,22 @@ def home():
 
 
 # ===================== ENCODER =====================
+def validate_input_lengths(data_list):
+    """Validate that input strings have similar lengths (within 10 char difference)."""
+    if not data_list or all(not d for d in data_list):
+        return True
+    
+    non_empty = [d for d in data_list if d]
+    if len(non_empty) < 2:
+        return True
+    
+    min_len = min(len(d) for d in non_empty)
+    max_len = max(len(d) for d in non_empty)
+    
+    # Allow max 10 character difference to keep QR versions compatible
+    return (max_len - min_len) <= 10
+
+
 @app.route("/encoder", methods=["GET", "POST"])
 def encoder_page():
     image_url = None
@@ -56,6 +72,11 @@ def encoder_page():
                 flash("Data 2 and Data 3 are required for Type 2")
                 return redirect(request.url)
 
+            # Validate input lengths are similar
+            if not validate_input_lengths([data2, data3]):
+                flash("Input length difference too large. Keep strings within 10 characters of each other.")
+                return redirect(request.url)
+
             # Type 2 doesn't use data1, pass None
             image_path = encode(name, "2", data3, data2, data1=None)
 
@@ -67,6 +88,11 @@ def encoder_page():
 
             if not data1 or not data2 or not data3:
                 flash("Data 1, Data 2, and Data 3 are required for Type 3")
+                return redirect(request.url)
+
+            # Validate input lengths are similar
+            if not validate_input_lengths([data1, data2, data3]):
+                flash("Input length difference too large. Keep strings within 10 characters of each other.")
                 return redirect(request.url)
 
             image_path = encode(name, "3", data3, data2, data1)
