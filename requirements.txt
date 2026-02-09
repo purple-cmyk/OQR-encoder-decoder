@@ -19,3 +19,5 @@ tinycss2==1.5.1
 typing_extensions==4.15.0
 webencodings==0.5.1
 Werkzeug==3.0.1
+zxing==1.0.3
+zxing-cpp==2.3.0
