@@ -21,13 +21,13 @@ def test_single_format(name, qr_type, data1, data2, data3, format_type):
         
         if result and os.path.exists(result):
             size = os.path.getsize(result) / 1024  # Size in KB
-            print(f"   ✅ SUCCESS: {result} ({size:.2f} KB)")
+            print(f"   SUCCESS: {result} ({size:.2f} KB)")
             return True
         else:
-            print(f"   ❌ FAILED: File not created")
+            print(f"    FAILED: File not created")
             return False
     except Exception as e:
-        print(f"   ❌ ERROR: {e}")
+        print(f"    ERROR: {e}")
         return False
 
 def test_all_formats():
@@ -49,7 +49,7 @@ def test_all_formats():
     data2_val_3 = "Test"
     data3_val_3 = "Code"
     
-    print("\n📋 Supported Formats:")
+    print("\n Supported Formats:")
     print("-" * 60)
     for fmt, desc in list_supported_formats().items():
         print(f"  • {fmt.upper():8} - {desc}")
@@ -92,12 +92,12 @@ def test_all_formats():
     
     print(f"\nType 2 Results: {type2_pass}/{type2_total} formats passed")
     for fmt, passed in sorted(results_type2.items()):
-        status = "✅" if passed else "❌"
+        status = "" if passed else ""
         print(f"  {status} {fmt.upper()}")
     
     print(f"\nType 3 Results: {type3_pass}/{type3_total} formats passed")
     for fmt, passed in sorted(results_type3.items()):
-        status = "✅" if passed else "❌"
+        status = "" if passed else ""
         print(f"  {status} {fmt.upper()}")
     
     total_pass = type2_pass + type3_pass
@@ -124,7 +124,7 @@ def test_decoding():
     formats_to_test = ['png', 'jpg', 'webp']
     
     for fmt in formats_to_test:
-        print(f"\n🔍 Encoding/Decoding with {fmt.upper()}...")
+        print(f"\n Encoding/Decoding with {fmt.upper()}...")
         
         # Encode
         output_path = encode(test_name, "3", data3, data2, data1, format=fmt)
@@ -134,14 +134,14 @@ def test_decoding():
             try:
                 v1, v2, v3 = decode(output_path)
                 if v1 and v2 and v3:
-                    print(f"   ✅ Decoded successfully:")
+                    print(f"   Decoded successfully:")
                     print(f"      V1: {v1}, V2: {v2}, V3: {v3}")
                 else:
-                    print(f"   ⚠️  Partial decode: V1={v1}, V2={v2}, V3={v3}")
+                    print(f"     Partial decode: V1={v1}, V2={v2}, V3={v3}")
             except Exception as e:
-                print(f"   ❌ Decoding failed: {e}")
+                print(f"    Decoding failed: {e}")
         else:
-            print(f"   ❌ Encoding failed")
+            print(f"   Encoding failed")
 
 def test_format_validation():
     """Test format validation and fallback."""
@@ -151,14 +151,14 @@ def test_format_validation():
     
     print("\n✓ Testing valid format (jpg)...")
     result = encode("test_valid", "2", "B", "A", format='jpg')
-    print(f"  Result: {'✅ Success' if result else '❌ Failed'}")
+    print(f"  Result: {' Success' if result else ' Failed'}")
     
     print("\n✗ Testing invalid format (xyz) - should fallback to PNG...")
     result = encode("test_invalid", "2", "B", "A", format='xyz')
     if result and result.endswith('.png'):
-        print(f"  ✅ Correctly fell back to PNG: {result}")
+        print(f"   Correctly fell back to PNG: {result}")
     else:
-        print(f"  ❌ Unexpected result: {result}")
+        print(f"   Unexpected result: {result}")
 
 if __name__ == "__main__":
     try:
@@ -168,13 +168,13 @@ if __name__ == "__main__":
         test_format_validation()
         
         if success:
-            print("\n✅ All format tests passed!")
+            print("\n All format tests passed!")
             sys.exit(0)
         else:
-            print("\n❌ Some tests failed!")
+            print("\n Some tests failed!")
             sys.exit(1)
     except Exception as e:
-        print(f"\n❌ Test execution failed: {e}")
+        print(f"\n Test execution failed: {e}")
         import traceback
         traceback.print_exc()
         sys.exit(1)

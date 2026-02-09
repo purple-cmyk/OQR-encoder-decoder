@@ -6,52 +6,11 @@ A sophisticated **Optimized QR (OQR) Code** encoder and decoder system that supp
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](#license)
 [![Code Quality](https://img.shields.io/badge/code%20quality-production--ready-brightgreen.svg)](#)
 
----
 
-## 📋 Table of Contents
 
-- [Features](#-features)
-- [Prerequisites](#-prerequisites)
-- [Installation](#-installation)
-- [Quick Start](#-quick-start)
-- [Usage](#-usage)
-  - [Web Interface](#web-interface)
-  - [Python API](#python-api)
-  - [Command Line](#command-line)
-- [Project Structure](#-project-structure)
-- [Configuration](#-configuration)
-- [Image Format Support](#-image-format-support)
-- [API Documentation](#-api-documentation)
-- [Troubleshooting](#-troubleshooting)
-- [Performance](#-performance)
-- [Contributing](#-contributing)
-- [License](#-license)
 
----
 
-## ✨ Features
-
-### Core Functionality
-- **OQR Type 2**: Two-layer optimized QR codes (Near and Far distances)
-- **OQR Type 3**: Three-layer optimized QR codes (Very Near, Near, and Far distances)
-- **Multi-Format Support**: PNG, JPEG, BMP, TIFF, WebP
-- **Robust Decoding**: Multiple fallback mechanisms for reliable QR extraction
-- **Optical Pattern Encoding**: Advanced optical patterns for multi-distance encoding
-
-### Additional Features
-- 🎨 **Multiple Output Formats**: Save QR codes in PNG, JPEG, BMP, TIFF, or WebP formats
-- 🌐 **Web Interface**: User-friendly Flask web application for encoding and decoding
-- 🐍 **Python API**: Easy integration into Python projects
-- 📦 **Fallback QR Files**: Automatic generation of individual QR codes for robustness
-- ✅ **Error Correction**: High error correction capability (Level H)
-- 🔄 **Format Auto-Detection**: Decoder automatically detects image format
-- 📊 **Quality Optimization**: Format-specific quality and compression settings
-- 🚨 **Smart Error Messages**: User-friendly error notifications (e.g., "NO OQR detected try again")
-- 🎯 **Robust Validation**: Comprehensive input validation and error handling
-
----
-
-## 📦 Prerequisites
+## Prerequisites
 
 - **Python 3.8 or higher**
 - **pip** (Python package manager)
@@ -64,17 +23,11 @@ A sophisticated **Optimized QR (OQR) Code** encoder and decoder system that supp
 
 ---
 
-## 🚀 Installation
+## Installation
 
-### 1. Clone the Repository
 
-```bash
-cd /path/to/your/workspace
-git clone <repository-url>
-cd OQR-encoder-decoder
-```
 
-### 2. Create Virtual Environment (Recommended)
+### Create Virtual Environment (Recommended)
 
 **On Linux/macOS:**
 ```bash
@@ -88,22 +41,22 @@ python -m venv venv
 venv\Scripts\activate
 ```
 
-### 3. Install Dependencies
+### Install Dependencies
 
 ```bash
 pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 4. Verify Installation
+### Verify Installation
 
 ```bash
-python3 -c "from encoder import encode; print('✅ Installation successful!')"
+python3 -c "from encoder import encode; print('Installation successful!')"
 ```
 
 ---
 
-## ⚡ Quick Start
+## Quick Start
 
 ### Option A: Web Interface (Recommended)
 
@@ -162,7 +115,7 @@ python3 -c "from decoder import decode; print(decode('Test3.png'))"
 
 ---
 
-## 📖 Usage
+## Usage
 
 ### Web Interface
 
@@ -182,8 +135,8 @@ python3 -c "from decoder import decode; print(decode('Test3.png'))"
 1. **Navigate to** `/decoder`
 2. **Upload** an image file (PNG, JPEG, BMP, TIFF, WebP)
 3. **View** the decoded values:
-   - ✅ **Success**: Shows all detected values (Value 1, Value 2, Value 3)
-   - ❌ **Error**: Shows "NO OQR DETECTED - Try Again" message with suggestions
+   - **Success**: Shows all detected values (Value 1, Value 2, Value 3)
+   - **Error**: Shows "NO OQR DETECTED - Try Again" message with suggestions
 
 **Error Handling:**
 - If QR codes cannot be detected, a clear error message is displayed
@@ -263,7 +216,7 @@ if validate_format('png'):
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 OQR-encoder-decoder/
@@ -352,17 +305,17 @@ gunicorn -w 4 -b 0.0.0.0:5000 app:app
 
 ---
 
-## 🎨 Image Format Support
+## Image Format Support
 
 ### Supported Formats
 
 | Format | Extension | Quality | Transparency | Size | Use Case |
 |--------|-----------|---------|--------------|------|----------|
-| **PNG** | .png | Lossless | ✅ Yes | Medium | Default, Web |
-| **JPEG** | .jpg, .jpeg | Lossy | ❌ No | Small | Photos, Web |
-| **BMP** | .bmp | Lossless | ❌ No | Large | Legacy |
-| **TIFF** | .tiff, .tif | Lossless | ✅ Yes | Large | Professional |
-| **WebP** | .webp | Lossy/Lossless | ✅ Yes | Very Small | Modern Web |
+| **PNG** | .png | Lossless | Yes | Medium | Default, Web |
+| **JPEG** | .jpg, .jpeg | Lossy | No | Small | Photos, Web |
+| **BMP** | .bmp | Lossless | No | Large | Legacy |
+| **TIFF** | .tiff, .tif | Lossless | Yes | Large | Professional |
+| **WebP** | .webp | Lossy/Lossless | Yes | Very Small | Modern Web |
 
 ### Format Selection Guide
 
@@ -384,76 +337,7 @@ BMP:   250+ KB
 
 ---
 
-## 📚 API Documentation
-
-### Encoder API
-
-#### `encode(name, type, data3, data2, data1=None, format='png')`
-
-Encodes data into an OQR code.
-
-**Parameters:**
-- `name` (str): Name for the generated QR code
-- `type` (str): QR type - "2" or "3"
-- `data3` (str): Third data field (required)
-- `data2` (str): Second data field (required)
-- `data1` (str, optional): First data field (required for Type 3)
-- `format` (str, optional): Output format - 'png', 'jpg', 'jpeg', 'bmp', 'tiff', 'webp' (default: 'png')
-
-**Returns:**
-- str: Path to generated OQR image or None if failed
-
-**Example:**
-```python
-result = encode('invoice_001', '2', data2='INV001', data3='2024-02-09', format='jpg')
-```
-
-### Decoder API
-
-#### `decode(file_path, qr_type='3')`
-
-Decodes a QR code image.
-
-**Parameters:**
-- `file_path` (str): Path to image file
-- `qr_type` (str, optional): Expected QR type - "2" or "3" (default: '3')
-
-**Returns:**
-- tuple: (value1, value2, value3) or (None, None, None) if failed
-
-**Example:**
-```python
-v1, v2, v3 = decode('uploads/image.jpg')
-```
-
-### Image Utilities API
-
-#### Image Format Functions
-
-```python
-from image_utils import (
-    validate_format,              # Check if format is supported
-    get_image_extension,          # Get file extension
-    get_format_info,              # Get format metadata
-    list_supported_formats,       # List all formats
-    convert_image_for_format,     # Convert image for format
-    get_supported_format_list     # Get comma-separated list
-)
-
-# Validate format
-is_valid = validate_format('jpg')  # True
-
-# Get information
-formats = list_supported_formats()
-# {'png': 'PNG (Portable Network Graphics)', ...}
-
-# Get extension
-ext = get_image_extension('jpeg')  # '.jpeg'
-```
-
----
-
-## 🔧 Troubleshooting
+## Troubleshooting
 
 ### Issue: Import Error for image_utils
 
@@ -486,7 +370,7 @@ python3 app.py --port 5001
 
 ### Issue: Images Not Generating
 
-**Error:** `✗ Failed to generate OQR`
+**Error:** `Failed to generate OQR`
 
 **Solution:**
 1. Verify `static/generated/` directory exists:
@@ -505,7 +389,7 @@ python3 app.py --port 5001
 
 ### Issue: Decoding Fails - "NO OQR detected try again"
 
-**Error Message:** `❌ NO OQR DETECTED - Try Again`
+**Error Message:** `NO OQR DETECTED - Try Again`
 
 **Causes:**
 - Image quality is poor or blurry
@@ -518,10 +402,10 @@ python3 app.py --port 5001
 
 1. **Use a clearer image:**
    ```
-   ✅ High contrast, well-lit image
-   ✅ Full, undamaged QR code visible
-   ✅ Reasonable size (at least 100x100 pixels)
-   ✅ Good lighting conditions
+   High contrast, well-lit image
+   Full, undamaged QR code visible
+   Reasonable size (at least 100x100 pixels)
+   Good lighting conditions
    ```
 
 2. **Try different file format:**
@@ -549,257 +433,3 @@ python3 app.py --port 5001
    export OQR_DEBUG=1
    python3 -c "from decoder import decode; decode('image.jpg')"
    ```
-
-### Issue: Out of Memory
-
-**Error:** `MemoryError` or `Killed`
-
-**Solution:**
-- Increase available RAM
-- Close other applications
-- Use smaller images
-- Process in batches
-
-### Issue: Permission Denied
-
-**Error:** `Permission denied: 'static/generated/'`
-
-**Solution:**
-```bash
-# Fix directory permissions
-chmod 777 static
-chmod 777 static/generated
-chmod 777 uploads
-```
-
----
-
-## 📊 Performance
-
-### Encoding Performance
-
-| Type | Time | Output Size |
-|------|------|------------|
-| Type 2 | 50-100ms | 15-50KB |
-| Type 3 | 100-150ms | 25-80KB |
-
-### Decoding Performance
-
-| Scenario | Time |
-|----------|------|
-| Direct QR | 10-50ms |
-| With Fallback | 20-100ms |
-
-### Memory Usage
-
-- **Idle**: ~50 MB
-- **Encoding**: +100-200 MB per operation
-- **Decoding**: +50-150 MB per operation
-
----
-
-## 📝 Example Use Cases
-
-### Use Case 1: Product Authentication
-
-```python
-from encoder import encode
-
-# Create QR for product verification
-product_id = "PROD-12345"
-manufacture_date = "2024-02-09"
-serial_number = "SN001"
-
-result = encode(
-    name=f"{product_id}_auth",
-    type='3',
-    data1=product_id,
-    data2=manufacture_date,
-    data3=serial_number,
-    format='png'
-)
-```
-
-### Use Case 2: Invoice Tracking
-
-```python
-from encoder import encode
-
-result = encode(
-    name='invoice_2024_001',
-    type='2',
-    data2='INV-2024-001',
-    data3='PAID',
-    format='jpg'
-)
-```
-
-### Use Case 3: Batch Decoding
-
-```python
-from decoder import decode
-import os
-
-decoded_data = []
-for image_file in os.listdir('uploads/'):
-    if image_file.endswith(('.png', '.jpg')):
-        path = os.path.join('uploads/', image_file)
-        v1, v2, v3 = decode(path)
-        decoded_data.append({
-            'file': image_file,
-            'value1': v1,
-            'value2': v2,
-            'value3': v3
-        })
-```
-
----
-
-## 🧪 Testing
-
-### Run Format Tests
-
-```bash
-python3 test_formats.py
-```
-
-This will test:
-- Encoding in all supported formats
-- Type 2 and Type 3 QR generation
-- Decoding from different formats
-- Format validation and fallback
-
-### Run Specific Tests
-
-```bash
-# Test single format
-python3 -c "from test_formats import test_single_format; test_single_format('test', '2', None, 'A', 'B', 'png')"
-
-# Test decoding
-python3 -c "from decoder import decode; print(decode('static/generated/sample.png'))"
-```
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! Here's how to contribute:
-
-1. **Fork the repository**
-2. **Create a feature branch**
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
-3. **Make your changes**
-4. **Add tests** for new functionality
-5. **Commit with clear messages**
-   ```bash
-   git commit -m "Add: description of changes"
-   ```
-6. **Push to your fork**
-7. **Submit a Pull Request**
-
-### Code Style
-
-- Follow PEP 8 guidelines
-- Use meaningful variable names
-- Add docstrings to functions
-- Add inline comments for complex logic
-
-### Testing Requirements
-
-- All tests must pass
-- New features require unit tests
-- Maintain >80% code coverage
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-### MIT License Summary
-
-✅ **You can:**
-- Use commercially
-- Modify the code
-- Distribute
-- Use privately
-
-❌ **You cannot:**
-- Hold the authors liable
-- Remove license/copyright
-
----
-
-## 📞 Support
-
-### Getting Help
-
-1. **Check the documentation:**
-   - [IMAGE_FORMAT_SUPPORT.md](IMAGE_FORMAT_SUPPORT.md) - Format details
-   - [FORMAT_QUICK_REFERENCE.md](FORMAT_QUICK_REFERENCE.md) - Quick start
-   - [IMPLEMENTATION_SUMMARY.md](IMPLEMENTATION_SUMMARY.md) - Technical details
-
-2. **Review troubleshooting:** See [Troubleshooting](#-troubleshooting) section
-
-3. **Check existing issues:** Search GitHub issues
-
-4. **Open a new issue:** Provide:
-   - Python version
-   - OS and version
-   - Error message
-   - Steps to reproduce
-   - Expected behavior
-
----
-
-## 📚 Related Documentation
-
-- [IMAGE_FORMAT_SUPPORT.md](IMAGE_FORMAT_SUPPORT.md) - Comprehensive format guide
-- [FORMAT_QUICK_REFERENCE.md](FORMAT_QUICK_REFERENCE.md) - Quick reference
-- [IMPLEMENTATION_SUMMARY.md](IMPLEMENTATION_SUMMARY.md) - Implementation details
-
----
-
-## 🎯 Roadmap
-
-### Planned Features
-- [ ] Batch processing API
-- [ ] Database integration
-- [ ] Advanced analytics
-- [ ] REST API endpoints
-- [ ] Docker containerization
-- [ ] CI/CD pipelines
-- [ ] Performance optimization
-- [ ] Additional format support (SVG, PDF)
-
----
-
-## 🙏 Acknowledgments
-
-- Built with [Flask](https://flask.palletsprojects.com/)
-- Image processing with [OpenCV](https://opencv.org/)
-- QR code detection with [ZXing-C++](https://github.com/zxing-cpp/zxing-cpp)
-
----
-
-## 📅 Version History
-
-### v1.0.0 (Current)
-- ✅ OQR Type 2 and Type 3 support
-- ✅ Multi-format image support (PNG, JPEG, BMP, TIFF, WebP)
-- ✅ Flask web interface
-- ✅ Python API
-- ✅ Robust error handling
-- ✅ Format auto-detection
-
----
-
-**Happy Encoding! 🎉**
-
-For questions or issues, please [open an issue](https://github.com/your-repo/issues) or contact the development team.
-
----
-
-*Last Updated: February 9, 2026*
