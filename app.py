@@ -17,10 +17,8 @@ from image_utils import list_supported_formats
 app = Flask(__name__)
 app.config.from_object(Config)
 
-# Make format information available to templates
 app.jinja_env.globals.update(supported_formats=list_supported_formats())
 
-# folders
 os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 os.makedirs("static/generated", exist_ok=True)
 
@@ -38,17 +36,14 @@ def home():
     return redirect(url_for("encoder_page"))
 
 
-# ===================== ENCODER =====================
 @app.route("/encoder", methods=["GET", "POST"])
 def encoder_page():
     image_url = None
 
     if request.method == "POST":
-        name = request.form.get("name", "").strip()  # Get name from form
+        name = request.form.get("name", "").strip()  
         qr_type = request.form.get("type")
-        output_format = request.form.get("format", "png")  # Get format, default to PNG
-
-        # Validate name
+        output_format = request.form.get("format", "png")  
         if not name:
             flash("Please provide a name for your QR code")
             return redirect(request.url)
@@ -57,7 +52,6 @@ def encoder_page():
             flash("Type is required")
             return redirect(request.url)
 
-        # -------- TYPE 2 --------
         if qr_type == "2":
             data2 = request.form.get("data2", "").strip()
             data3 = request.form.get("data3", "").strip()
@@ -66,10 +60,8 @@ def encoder_page():
                 flash("Data 2 and Data 3 are required for Type 2")
                 return redirect(request.url)
 
-            # Type 2 doesn't use data1, pass None
             image_path = encode(name, "2", data3, data2, data1=None, format=output_format)
 
-        # -------- TYPE 3 --------
         elif qr_type == "3":
             data1 = request.form.get("data1", "").strip()
             data2 = request.form.get("data2", "").strip()
@@ -90,14 +82,12 @@ def encoder_page():
             return redirect(request.url)
 
         flash(f"QR code generated successfully in {output_format.upper()} format!", "success")
-        # Get just the filename for URL generation
         filename = os.path.basename(image_path)
         image_url = url_for("static", filename=f"generated/{filename}")
 
     return render_template("encoder.html", image_url=image_url)
 
 
-# ===================== DECODER =====================
 @app.route("/decoder", methods=["GET", "POST"])
 def decoder_page():
     v1 = v2 = v3 = None
@@ -118,10 +108,8 @@ def decoder_page():
         path = os.path.join(app.config["UPLOAD_FOLDER"], filename)
         file.save(path)
 
-        # Pass the file path to decode function
         v1, v2, v3 = decode(path)
         
-        # Check if QR codes were successfully decoded
         if v1 is None and v2 is None and v3 is None:
             error_message = "NO OQR DETECTED - Try Again"
             flash("No QR codes detected in the image. Please try with a clearer image.", "error")

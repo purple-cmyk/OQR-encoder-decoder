@@ -14,7 +14,6 @@ class Modify_Image:
     def __init__(self):
         pass
     
-    # Function to Resize Image (Pixel by Pixel)
     def scaleImg(self, img, scale):
         return np.repeat(np.repeat(img, scale, axis=0), scale, axis=1)
     
@@ -33,8 +32,6 @@ class Modify_Image:
 
                 base_color = tuple(arr[y, x])
                 max_size = min(h - y, w - x)
-
-                # Try to find the largest square from (x, y)
                 square_size = 1
                 while square_size <= max_size:
                     region = arr[y:y+square_size, x:x+square_size]
@@ -44,7 +41,7 @@ class Modify_Image:
                         break
                     square_size += 1
 
-                square_size -= 1  # Last valid size
+                square_size -= 1 
 
                 if square_size > 0:
                     visited[y:y+square_size, x:x+square_size] = True
@@ -109,7 +106,6 @@ class Modify_Image:
             w = float(rect.attrib["width"])
             h = float(rect.attrib["height"])
             fill = rect.attrib.get("fill", "black")
-            # Apply the perspective transform
             
             corners = [
                 (x, y),
@@ -120,7 +116,6 @@ class Modify_Image:
             transformed_corners = [self.apply_perspective_to_point(transform_matrix, pt) for pt in corners]
             points_str = " ".join(f"{px},{py}" for px, py in transformed_corners)
 
-            # Create polygon
             polygon = ET.Element(f"{svg_ns}polygon", {
                 "points": points_str,
                 "fill": fill,
@@ -128,12 +123,9 @@ class Modify_Image:
                 "stroke-width": "0"
             })
 
-            # Replace <rect> with <polygon>
             parent = rect.getparent() if hasattr(rect, 'getparent') else root
             parent.remove(rect)
             parent.append(polygon)
-            # new_x, new_y = self.apply_perspective_to_point(transform_matrix, (x, y))
-            # rect.set("x", str(new_x))
-            # rect.set("y", str(new_y))
+
 
         tree.write(output_file)

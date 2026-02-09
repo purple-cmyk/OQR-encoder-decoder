@@ -20,8 +20,6 @@ def readValues(fileName):
     data = [x.rstrip('\n') for x in data]
     return data
 
-
-# Far, Near, Very Near
 def generateOQR(name, type, data3, data2, data1=None):
     fn_error = "H"
     n_error = "H"

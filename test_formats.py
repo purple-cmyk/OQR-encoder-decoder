@@ -36,15 +36,15 @@ def test_all_formats():
     print("OQR MULTI-FORMAT SUPPORT TEST")
     print("=" * 60)
     
-    # Test data
+ 
     test_name_2 = "test_type2"
     test_name_3 = "test_type3"
     
-    # Type 2 data
+
     data2_val = "Hello"
     data3_val = "OQR"
     
-    # Type 3 data
+
     data1_val = "Type3"
     data2_val_3 = "Test"
     data3_val_3 = "Code"
@@ -80,7 +80,7 @@ def test_all_formats():
             fmt
         )
     
-    # Summary
+
     print("\n" + "=" * 60)
     print("TEST SUMMARY")
     print("=" * 60)
@@ -120,17 +120,14 @@ def test_decoding():
     data2 = "Value2"
     data3 = "Value3"
     
-    # Test with PNG and JPEG
     formats_to_test = ['png', 'jpg', 'webp']
     
     for fmt in formats_to_test:
         print(f"\n Encoding/Decoding with {fmt.upper()}...")
         
-        # Encode
         output_path = encode(test_name, "3", data3, data2, data1, format=fmt)
         
         if output_path:
-            # Decode
             try:
                 v1, v2, v3 = decode(output_path)
                 if v1 and v2 and v3:
@@ -162,7 +159,6 @@ def test_format_validation():
 
 if __name__ == "__main__":
     try:
-        # Run all tests
         success = test_all_formats()
         test_decoding()
         test_format_validation()

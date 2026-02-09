@@ -7,12 +7,10 @@ import cv2
 import numpy as np
 import zxingcpp
 
-# Supported image formats
 SUPPORTED_IMAGE_FORMATS = ('png', 'jpg', 'jpeg', 'bmp', 'tiff', 'tif', 'webp')
 
 
 def bwdecoder(qr_type, images):
-    # Preserve detection order and allow duplicates prevention
     values = []
     debug = bool(os.getenv("OQR_DEBUG"))
 
@@ -22,10 +20,8 @@ def bwdecoder(qr_type, images):
 
         gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
         height, width = gray.shape[:2]
-        # Upscale to improve detection
         gray = cv2.resize(gray, (width * 2, height * 2), interpolation=cv2.INTER_LINEAR)
 
-        # Try raw image first
         result = zxingcpp.read_barcodes(gray)
         if debug:
             print(f"[bwdecoder] raw result count: {len(result) if result else 0}")
@@ -38,7 +34,6 @@ def bwdecoder(qr_type, images):
                 if fmt.lower().endswith("qrcode") and text not in values:
                     values.append(text)
 
-        # Try median blur with increasing kernel sizes
         for kernel_size in range(3, 30, 2):
             blurred = cv2.medianBlur(gray, kernel_size)
             result = zxingcpp.read_barcodes(blurred)
@@ -67,17 +62,13 @@ def decode_image(file_path, qr_type="3"):
         base_dir = os.path.dirname(file_path)
         base_name = os.path.splitext(os.path.basename(file_path))[0]
         
-        # Check in the same directory as the uploaded file
         search_dirs = [base_dir]
         
-        # Also check in static/generated directory (for Flask web interface)
         if "uploads" in base_dir:
             search_dirs.append("static/generated")
         
-        # Search for sibling files with any supported format
         for search_dir in search_dirs:
             for i in range(1, int(qr_type) + 1):
-                # Try to find sibling file with any supported format
                 found_sibling = False
                 
                 for ext in SUPPORTED_IMAGE_FORMATS:
@@ -95,7 +86,6 @@ def decode_image(file_path, qr_type="3"):
                         break
                 
                 if not found_sibling:
-                    # Also try without dot prefix (alternate naming)
                     sibling_without_dot = os.path.join(search_dir, f"{base_name}_qr{i}")
                     if os.path.isfile(sibling_without_dot):
                         s_img = cv2.imread(sibling_without_dot)
@@ -112,7 +102,6 @@ def decode_image(file_path, qr_type="3"):
             print("No QR codes detected in the image")
         return None, None, None
 
-    # values already in detection order; still sort numerically if all are numeric
     numeric_all = all(v.strip().isdigit() for v in values)
     if numeric_all:
         values_list = sorted(values, key=lambda s: int(s.strip()))
@@ -142,7 +131,6 @@ def decode(file_path, qr_type="3"):
 
 
 def decode_from_capture(source, qr_type="3", timeout=30):
-    # source: int (camera) or path to video file
     cap = cv2.VideoCapture(source)
     if not cap.isOpened():
         print(f"Error: cannot open capture source {source}")
@@ -154,7 +142,6 @@ def decode_from_capture(source, qr_type="3", timeout=30):
     while True:
         ret, frame = cap.read()
         if not ret:
-            # End of video file or cannot fetch frame
             break
 
         found = bwdecoder(qr_type, [frame])
@@ -169,9 +156,7 @@ def decode_from_capture(source, qr_type="3", timeout=30):
         if timeout and (time.time() - start) > timeout:
             break
 
-        # Small delay to avoid busy loop
         if isinstance(source, int):
-            # show camera feed when using camera
             cv2.imshow("Decoder - press q to quit", frame)
             if cv2.waitKey(1) & 0xFF == ord("q"):
                 break
@@ -222,15 +207,12 @@ def main():
 
     src = args.source
 
-    # Determine if source is camera index
     if _is_int_string(src) and not os.path.exists(src):
         src_id = int(src)
         decode_from_capture(src_id, qr_type=args.type, timeout=args.timeout)
     elif os.path.isfile(src):
-        # If it's an image file, decode image
         decode_image(src, qr_type=args.type)
     else:
-        # Treat as video path (may not exist)
         decode_from_capture(src, qr_type=args.type, timeout=args.timeout)
 
 

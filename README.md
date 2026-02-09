@@ -1,14 +1,5 @@
 # OQR Encoder/Decoder
 
-A sophisticated **Optimized QR (OQR) Code** encoder and decoder system that supports multi-distance encoding with optical patterns. This system enables robust QR code generation and decoding in multiple image formats.
-
-[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](#license)
-[![Code Quality](https://img.shields.io/badge/code%20quality-production--ready-brightgreen.svg)](#)
-
-
-
-
 
 ## Prerequisites
 
