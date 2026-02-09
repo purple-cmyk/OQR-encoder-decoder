@@ -133,6 +133,29 @@ def generateOQR(name, qr_type, data3, data2, data1=None):
     output_path = f"static/generated/{name}.png"
     cv2.imwrite(output_path, color_img)
 
+    # Also generate and save individual traditional QR images for each value
+    try:
+        qr_helper = QR_Helper()
+        os.makedirs("static/generated", exist_ok=True)
+        if qr_type == "2":
+            vals = [data2, data3]
+        else:
+            vals = [data1, data2, data3]
+
+        for idx, val in enumerate(vals):
+            if not val:
+                continue
+            try:
+                qr = qr_helper.generateTraditionalQR(val, None, constants.ERROR_CORRECT_H)
+                mat = qr_helper.convertQRToBinary(qr)
+                qr_img = qr_helper.generateQRImage(mat).astype(np.uint8)
+                qr_path = f"static/generated/{name}_qr{idx+1}.png"
+                cv2.imwrite(qr_path, qr_img)
+            except Exception:
+                pass
+    except Exception:
+        pass
+
     return output_path
 
 

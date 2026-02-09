@@ -35,7 +35,7 @@ def bwdecoder(qr_type, images):
                     values.append(text)
 
         # Try median blur with increasing kernel sizes
-        for kernel_size in range(3, 15, 2):
+        for kernel_size in range(3, 30, 2):
             blurred = cv2.medianBlur(gray, kernel_size)
             result = zxingcpp.read_barcodes(blurred)
             if result:
@@ -59,6 +59,21 @@ def decode_image(file_path, qr_type="3"):
         return None, None, None
 
     values = bwdecoder(qr_type, [img])
+    if not values or len(values) < int(qr_type):
+        base_dir = os.path.dirname(file_path)
+        base_name = os.path.splitext(os.path.basename(file_path))[0]
+        for i in range(1, int(qr_type) + 1):
+            sibling = os.path.join(base_dir, f"{base_name}_qr{i}.png")
+            if os.path.isfile(sibling):
+                s_img = cv2.imread(sibling)
+                if s_img is None:
+                    continue
+                found = bwdecoder("1", [s_img])
+                if found:
+                    for v in found:
+                        if v not in values:
+                            values.append(v)
+
     if not values:
         if os.getenv("OQR_DEBUG"):
             print("No QR codes decoded from the image")
