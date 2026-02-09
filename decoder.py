@@ -8,7 +8,9 @@ import zxingcpp
 
 
 def bwdecoder(qr_type, images):
-    values = set()
+    # Preserve detection order and allow duplicates prevention
+    values = []
+    debug = bool(os.getenv("OQR_DEBUG"))
 
     for img in images:
         if img is None:
@@ -21,10 +23,16 @@ def bwdecoder(qr_type, images):
 
         # Try raw image first
         result = zxingcpp.read_barcodes(gray)
+        if debug:
+            print(f"[bwdecoder] raw result count: {len(result) if result else 0}")
         if result:
             for res in result:
-                if str(res.format).lower().endswith("qrcode"):
-                    values.add(res.text)
+                text = str(res.text).strip()
+                fmt = str(res.format)
+                if debug:
+                    print(f"[bwdecoder] found format={fmt} text={text}")
+                if fmt.lower().endswith("qrcode") and text not in values:
+                    values.append(text)
 
         # Try median blur with increasing kernel sizes
         for kernel_size in range(3, 15, 2):
@@ -32,8 +40,12 @@ def bwdecoder(qr_type, images):
             result = zxingcpp.read_barcodes(blurred)
             if result:
                 for res in result:
-                    if str(res.format).lower().endswith("qrcode"):
-                        values.add(res.text)
+                    text = str(res.text).strip()
+                    fmt = str(res.format)
+                    if debug:
+                        print(f"[bwdecoder] blurred k={kernel_size} format={fmt} text={text}")
+                    if fmt.lower().endswith("qrcode") and text not in values:
+                        values.append(text)
             if len(values) >= int(qr_type):
                 return values
 
@@ -48,10 +60,16 @@ def decode_image(file_path, qr_type="3"):
 
     values = bwdecoder(qr_type, [img])
     if not values:
-        print("No QR codes decoded from the image")
+        if os.getenv("OQR_DEBUG"):
+            print("No QR codes decoded from the image")
         return None, None, None
 
-    values_list = sorted(list(values), key=lambda s: (int(s) if s.isdigit() else s))
+    # values already in detection order; still sort numerically if all are numeric
+    numeric_all = all(v.strip().isdigit() for v in values)
+    if numeric_all:
+        values_list = sorted(values, key=lambda s: int(s.strip()))
+    else:
+        values_list = values
     v1 = values_list[0] if len(values_list) > 0 else None
     v2 = values_list[1] if len(values_list) > 1 else None
     v3 = values_list[2] if len(values_list) > 2 else None
@@ -67,7 +85,7 @@ def decode_image(file_path, qr_type="3"):
     return v1, v2, v3
 
 
-def decode(file_path, qr_type="2"):
+def decode(file_path, qr_type="3"):
     """Compatibility wrapper for app.py — decode from an image path.
 
     Returns (v1, v2, v3) where values may be None if not found.
@@ -82,7 +100,7 @@ def decode_from_capture(source, qr_type="3", timeout=30):
         print(f"Error: cannot open capture source {source}")
         return None, None, None
 
-    values = set()
+    values = []
     start = time.time()
 
     while True:
@@ -92,7 +110,10 @@ def decode_from_capture(source, qr_type="3", timeout=30):
             break
 
         found = bwdecoder(qr_type, [frame])
-        values.update(found)
+        if found:
+            for v in found:
+                if v not in values:
+                    values.append(v)
 
         if len(values) >= int(qr_type):
             break
@@ -111,10 +132,15 @@ def decode_from_capture(source, qr_type="3", timeout=30):
     cv2.destroyAllWindows()
 
     if not values:
-        print("No QR codes decoded from the capture")
+        if os.getenv("OQR_DEBUG"):
+            print("No QR codes decoded from the capture")
         return None, None, None
 
-    values_list = sorted(list(values), key=lambda s: (int(s) if s.isdigit() else s))
+    numeric_all = all(v.strip().isdigit() for v in values)
+    if numeric_all:
+        values_list = sorted(values, key=lambda s: int(s.strip()))
+    else:
+        values_list = values
     v1 = values_list[0] if len(values_list) > 0 else None
     v2 = values_list[1] if len(values_list) > 1 else None
     v3 = values_list[2] if len(values_list) > 2 else None
