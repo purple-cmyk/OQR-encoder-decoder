@@ -1,10 +1,14 @@
 import argparse
 import os
 import time
+import glob
 
 import cv2
 import numpy as np
 import zxingcpp
+
+# Supported image formats
+SUPPORTED_IMAGE_FORMATS = ('png', 'jpg', 'jpeg', 'bmp', 'tiff', 'tif', 'webp')
 
 
 def bwdecoder(qr_type, images):
@@ -62,21 +66,50 @@ def decode_image(file_path, qr_type="3"):
     if not values or len(values) < int(qr_type):
         base_dir = os.path.dirname(file_path)
         base_name = os.path.splitext(os.path.basename(file_path))[0]
-        for i in range(1, int(qr_type) + 1):
-            sibling = os.path.join(base_dir, f"{base_name}_qr{i}.png")
-            if os.path.isfile(sibling):
-                s_img = cv2.imread(sibling)
-                if s_img is None:
-                    continue
-                found = bwdecoder("1", [s_img])
-                if found:
-                    for v in found:
-                        if v not in values:
-                            values.append(v)
+        
+        # Check in the same directory as the uploaded file
+        search_dirs = [base_dir]
+        
+        # Also check in static/generated directory (for Flask web interface)
+        if "uploads" in base_dir:
+            search_dirs.append("static/generated")
+        
+        # Search for sibling files with any supported format
+        for search_dir in search_dirs:
+            for i in range(1, int(qr_type) + 1):
+                # Try to find sibling file with any supported format
+                found_sibling = False
+                
+                for ext in SUPPORTED_IMAGE_FORMATS:
+                    sibling_with_dot = os.path.join(search_dir, f"{base_name}_qr{i}.{ext}")
+                    if os.path.isfile(sibling_with_dot):
+                        s_img = cv2.imread(sibling_with_dot)
+                        if s_img is None:
+                            continue
+                        found = bwdecoder("1", [s_img])
+                        if found:
+                            for v in found:
+                                if v not in values:
+                                    values.append(v)
+                        found_sibling = True
+                        break
+                
+                if not found_sibling:
+                    # Also try without dot prefix (alternate naming)
+                    sibling_without_dot = os.path.join(search_dir, f"{base_name}_qr{i}")
+                    if os.path.isfile(sibling_without_dot):
+                        s_img = cv2.imread(sibling_without_dot)
+                        if s_img is None:
+                            continue
+                        found = bwdecoder("1", [s_img])
+                        if found:
+                            for v in found:
+                                if v not in values:
+                                    values.append(v)
 
     if not values:
         if os.getenv("OQR_DEBUG"):
-            print("No QR codes decoded from the image")
+            print("No QR codes detected in the image")
         return None, None, None
 
     # values already in detection order; still sort numerically if all are numeric

@@ -6,11 +6,28 @@
 <form method="POST" id="encoderForm">
     <input type="hidden" name="name" value="sample">
 
-    <select name="type" id="qrType" required onchange="toggleDataFields()">
-        <option value="">Select OQR Type</option>
-        <option value="2">Type 2</option>
-        <option value="3">Type 3</option>
-    </select>
+    <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+        <div style="flex: 1;">
+            <label for="qrType" style="display: block; margin-bottom: 5px; font-weight: bold;">QR Type</label>
+            <select name="type" id="qrType" required onchange="toggleDataFields()">
+                <option value="">Select OQR Type</option>
+                <option value="2">Type 2</option>
+                <option value="3">Type 3</option>
+            </select>
+        </div>
+
+        <div style="flex: 1;">
+            <label for="format" style="display: block; margin-bottom: 5px; font-weight: bold;">Output Format</label>
+            <select name="format" id="format">
+                <option value="png">PNG - Lossless</option>
+                <option value="jpg">JPG - Compressed</option>
+                <option value="jpeg">JPEG - Compressed</option>
+                <option value="webp">WebP - Modern</option>
+                <option value="bmp">BMP - Legacy</option>
+                <option value="tiff">TIFF - Professional</option>
+            </select>
+        </div>
+    </div>
 
     <!-- TYPE 3 ONLY - hidden by default -->
     <div id="data1Container" style="display:none;">
@@ -25,21 +42,25 @@
 </form>
 
 {% if image_url %}
-    <hr>
+    <div style="background-color: #e8f5e9; border: 2px solid #4caf50; color: #2e7d32; padding: 15px; border-radius: 5px; margin: 15px 0; text-align: center;">
+        <h3 style="margin: 0;">✅ Generated Successfully!</h3>
+    </div>
 
-    <h3>Generated OQR</h3>
+    <div style="text-align: center; margin: 30px 0;">
+        <img
+            src="{{ image_url }}"
+            alt="Generated OQR"
+            style="max-width:400px; border:3px solid #2196F3; padding:10px; border-radius: 5px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);"
+        >
+    </div>
 
-    <img
-        src="{{ image_url }}"
-        alt="Generated OQR"
-        style="max-width:300px; border:1px solid #ccc; padding:10px;"
-    >
-
-    <br><br>
-
-    <a href="{{ image_url }}" download>
-        <button type="button">Download OQR</button>
-    </a>
+    <div style="text-align: center;">
+        <a href="{{ image_url }}" download style="text-decoration: none;">
+            <button type="button" style="background-color: #4CAF50; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">
+                📥 Download OQR
+            </button>
+        </a>
+    </div>
 {% endif %}
 
 <style>
